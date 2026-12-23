@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dự án — Nguyễn Trung Hiếu (@hyieuss)</title>
+    <meta
+      name="description"
+      content="Các kênh sáng tạo nội dung, chiến dịch hợp tác và dự án số tiêu biểu của Nguyễn Trung Hiếu (@hyieuss)."
+    />
+    <meta name="author" content="Nguyễn Trung Hiếu" />
+    <meta name="theme-color" content="#1a1a1a" />
+    <link rel="canonical" href="https://nguyentrunghieu.site/projects.html" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Dancing+Script:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="projects">
+    <a class="skip-link" href="#main-content">Chuyển tới nội dung chính</a>
+
+    <!-- Header -->
+    <header class="site-header" id="site-header">
+      <div class="shell header-inner">
+        <a
+          class="brand-group"
+          href="index.html"
+          id="brand-home-link"
+          aria-label="Nguyễn Trung Hiếu — Trang chủ"
+        >
+          <svg
+            class="brand-sparkle"
+            viewBox="0 0 28 28"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M14 2C15.2 9.4 18.6 12.8 26 14C18.6 15.2 15.2 18.6 14 26C12.8 18.6 9.4 15.2 2 14C9.4 12.8 12.8 9.4 14 2Z"
+              stroke="#FFFFFF"
+              stroke-width="1.35"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="brand-pill" id="header-brand-name"
+            >Nguyễn Trung Hiếu</span
+          >
+        </a>
+
+        <div class="header-right">
+          <nav class="nav-pill" aria-label="Điều hướng chính">
+            <a class="nav-pill-link" href="index.html#about" data-i18n="nav.about"
+              >Giới thiệu</a
+            >
+            <a
+              class="nav-pill-link is-active"
+              href="projects.html"
+              data-i18n="nav.projects"
+              >Dự án</a
+            >
+            <a class="nav-pill-link" href="#contact" data-i18n="nav.contact"
+              >Liên hệ</a
+            >
+          </nav>
+
+          <div
+            class="social-pill"
+            id="header-social-pill"
+            aria-label="Mạng xã hội"
+          ></div>
+
+          <button
+            type="button"
+            class="lang-pill"
+            id="lang-toggle"
+            aria-label="Chuyển ngôn ngữ Việt / Anh"
+          >
+            EN
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="menu-toggle"
+          id="mobile-menu-open"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Mở menu"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Menu Drawer -->
+    <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+      <div class="mobile-menu-top">
+        <a class="brand-group" href="index.html">
+          <svg
+            class="brand-sparkle"
+            viewBox="0 0 28 28"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M14 2C15.2 9.4 18.6 12.8 26 14C18.6 15.2 15.2 18.6 14 26C12.8 18.6 9.4 15.2 2 14C9.4 12.8 12.8 9.4 14 2Z"
+              stroke="#FFFFFF"
+              stroke-width="1.35"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="brand-pill">Nguyễn Trung Hiếu</span>
+        </a>
+        <button
+          type="button"
+          class="mobile-menu-close"
+          id="mobile-menu-close"
+          aria-label="Đóng menu"
+        >
+          &times;
+        </button>
+      </div>
+
+      <nav class="mobile-menu-nav" aria-label="Điều hướng di động">
+        <a href="index.html#about" data-i18n="nav.about">Giới thiệu</a>
+        <a href="projects.html" class="is-active" data-i18n="nav.projects"
+          >Dự án</a
+        >
+        <a href="#contact" data-i18n="nav.contact">Liên hệ</a>
+      </nav>
+
+      <div class="mobile-menu-bottom">
+        <div class="social-pill" id="mobile-social-pill"></div>
+        <button type="button" class="lang-pill" id="mobile-lang-toggle">
+          EN
+        </button>
+      </div>
+    </div>
+
+    <main id="main-content">
+      <section class="projects-page-hero" aria-labelledby="projects-title">
+        <div class="shell">
+          <h1
+            class="projects-page-title"
+            id="projects-title"
+            data-i18n="projectsPage.heading"
+          >
+            Dự án
+          </h1>
+        </div>
+      </section>
+
+      <section aria-label="Danh sách dự án">
+        <div class="shell projects-stack" id="projects-stack"></div>
+      </section>
+    </main>
+
+    <!-- Shared Footer / Contact 50/50 Bento Split -->
+    <footer class="site-footer" id="contact">
+      <div class="shell footer-split">
+        <div class="footer-form-card">
+          <h2 class="footer-form-heading" data-i18n="footer.formHeading">
+            Liên hệ hợp tác
+          </h2>
+          <form id="contact-form">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label
+                  class="form-label"
+                  for="contact-first-name"
+                  data-i18n="footer.firstNameLabel"
+                  >Họ *</label
+                >
+                <input
+                  class="pill-input"
+                  id="contact-first-name"
+                  name="firstName"
+                  type="text"
+                  required
+                  autocomplete="family-name"
+                />
+              </div>
+              <div class="form-group">
+                <label
+                  class="form-label"
+                  for="contact-last-name"
+                  data-i18n="footer.lastNameLabel"
+                  >Tên</label
+                >
+                <input
+                  class="pill-input"
+                  id="contact-last-name"
+                  name="lastName"
+                  type="text"
+                  autocomplete="given-name"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label
+                class="form-label"
+                for="contact-email"
+                data-i18n="footer.emailLabel"
+                >Email *</label
+              >
+              <input
+                class="pill-input"
+                id="contact-email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+              />
+            </div>
+
+            <div class="form-group">
+              <label
+                class="form-label"
+                for="contact-message"
+                data-i18n="footer.messageLabel"
+                >Lời nhắn</label
+              >
+              <input
+                class="pill-input"
+                id="contact-message"
+                name="message"
+                type="text"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="pill-submit"
+              id="contact-send-btn"
+              data-i18n="footer.sendBtn"
+            >
+              Gửi ngay
+            </button>
+          </form>
+        </div>
+
+        <div class="footer-dir-card">
+          <div>
+            <a class="brand-pill" href="index.html" id="footer-brand-pill"
+              >Nguyễn Trung Hiếu</a
+            >
+          </div>
+
+          <div class="footer-cols">
+            <div>
+              <span class="footer-col-bar" data-i18n="footer.colLinks"
+                >Điều hướng</span
+              >
+              <ul class="footer-col-list">
+                <li>
+                  <a href="index.html#about" data-i18n="nav.about"
+                    >Giới thiệu</a
+                  >
+                </li>
+                <li>
+                  <a href="projects.html" data-i18n="nav.projects">Dự án</a>
+                </li>
+                <li>
+                  <a href="#contact" data-i18n="nav.contact">Liên hệ</a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <span class="footer-col-bar" data-i18n="footer.colSocial"
+                >Mạng xã hội</span
+              >
+              <ul class="footer-col-list" id="footer-social-list"></ul>
+            </div>
+
+            <div>
+              <span class="footer-col-bar" data-i18n="footer.colInfo"
+                >Thông tin</span
+              >
+              <ul class="footer-col-list">
+                <li>
+                  <a href="https://nguyentrunghieu.site" id="footer-domain-link"
+                    >nguyentrunghieu.site</a
+                  >
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    class="footer-col-btn"
+                    id="copy-email-btn"
+                    data-i18n="footer.copyEmailLabel"
+                  >
+                    Sao chép Email
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    class="footer-col-btn"
+                    id="footer-lang-btn"
+                    data-i18n="footer.switchLangLabel"
+                  >
+                    English Version
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <p class="footer-copy" data-i18n="footer.copyright">
+            &copy; 2026 Nguyễn Trung Hiếu (@hyieuss).
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

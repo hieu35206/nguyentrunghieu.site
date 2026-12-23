@@ -4,56 +4,9 @@
   var data = window.SITE_DATA;
   if (!data) return;
 
+  var pageType = document.body.getAttribute("data-page") || "home";
   var state = {
     lang: localStorage.getItem("nth_lang") === "en" ? "en" : "vi",
-    filter: "all",
-    activeProjectId: null,
-    lastFocusedElement: null,
-  };
-
-  var elements = {
-    langToggle: document.getElementById("lang-toggle"),
-    themeToggle: document.getElementById("theme-toggle"),
-    themeIconSun: document.getElementById("theme-icon-sun"),
-    themeIconMoon: document.getElementById("theme-icon-moon"),
-    mobileMenuToggle: document.getElementById("mobile-menu-toggle"),
-    mobileDrawer: document.getElementById("mobile-drawer"),
-    localClock: document.getElementById("local-clock"),
-    heroEyebrow: document.getElementById("hero-eyebrow"),
-    heroLead: document.getElementById("hero-lead"),
-    heroHeadlineLead: document.getElementById("hero-headline-lead"),
-    heroHeadlineItalic: document.getElementById("hero-headline-italic"),
-    heroHeadlineTail: document.getElementById("hero-headline-tail"),
-    aboutParagraphs: document.getElementById("about-paragraphs"),
-    capabilitiesList: document.getElementById("capabilities-list"),
-    stackList: document.getElementById("stack-list"),
-    projectFilters: document.getElementById("project-filters"),
-    projectsGrid: document.getElementById("projects-grid"),
-    journeyTimeline: document.getElementById("journey-timeline"),
-    principlesGrid: document.getElementById("principles-grid"),
-    socialList: document.getElementById("social-list"),
-    contactEmailLink: document.getElementById("contact-email-link"),
-    openMailBtn: document.getElementById("open-mail-btn"),
-    copyEmailBtn: document.getElementById("copy-email-btn"),
-    quickContactForm: document.getElementById("quick-contact-form"),
-    contactName: document.getElementById("contact-name"),
-    contactSubject: document.getElementById("contact-subject"),
-    contactMessage: document.getElementById("contact-message"),
-    footerYear: document.getElementById("footer-year"),
-    footerDomain: document.getElementById("footer-domain"),
-    modal: document.getElementById("project-modal"),
-    modalPanel: document.querySelector("#project-modal .modal-panel"),
-    modalCloseBtn: document.getElementById("modal-close-btn"),
-    modalKicker: document.getElementById("modal-project-kicker"),
-    modalImage: document.getElementById("modal-project-image"),
-    modalTitle: document.getElementById("modal-project-title"),
-    modalRole: document.getElementById("modal-project-role"),
-    modalYear: document.getElementById("modal-project-year"),
-    modalSummary: document.getElementById("modal-project-summary"),
-    modalHighlights: document.getElementById("modal-project-highlights"),
-    modalTags: document.getElementById("modal-project-tags"),
-    modalLink: document.getElementById("modal-project-link"),
-    toast: document.getElementById("toast"),
   };
 
   function getCopy() {
@@ -72,489 +25,349 @@
     return div.innerHTML;
   }
 
-  /* ========================================================================
-     Theme Handling
-     ======================================================================== */
-  function isDarkTheme() {
-    return document.documentElement.getAttribute("data-theme") === "dark";
+  /* Toast utility */
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function showToast(message) {
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove("is-visible");
+    }, 2600);
   }
 
-  function syncThemeUI() {
-    var dark = isDarkTheme();
-    var copy = getCopy();
-    elements.themeIconSun.style.display = dark ? "block" : "none";
-    elements.themeIconMoon.style.display = dark ? "none" : "block";
-    elements.themeToggle.setAttribute(
-      "aria-label",
-      dark ? copy.nav.themeDark : copy.nav.themeLight
-    );
-    var themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) {
-      themeMeta.setAttribute("content", dark ? "#131210" : "#f6f3ec");
-    }
-  }
-
-  function toggleTheme() {
-    var next = isDarkTheme() ? "light" : "dark";
-    if (next === "dark") {
-      document.documentElement.setAttribute("data-theme", "dark");
-    } else {
-      document.documentElement.removeAttribute("data-theme");
-    }
-    localStorage.setItem("nth_theme", next);
-    syncThemeUI();
-  }
-
-  /* ========================================================================
-     Render Bilingual Content
-     ======================================================================== */
-  function renderStaticCopy() {
+  /* Render Header & Footer Socials */
+  function renderShared() {
     var copy = getCopy();
     document.documentElement.lang = state.lang;
-    document.title = copy.meta.title;
+    document.title =
+      pageType === "projects" ? copy.meta.projectsTitle : copy.meta.homeTitle;
 
     var descMeta = document.querySelector('meta[name="description"]');
-    if (descMeta) descMeta.setAttribute("content", copy.meta.description);
-
-    elements.langToggle.textContent = state.lang === "vi" ? "EN" : "VI";
-    elements.heroEyebrow.textContent = copy.hero.eyebrow;
-    elements.heroHeadlineLead.textContent = copy.hero.headlineLead;
-    elements.heroHeadlineItalic.textContent = copy.hero.headlineItalic;
-    elements.heroHeadlineTail.textContent = copy.hero.headlineTail;
-    elements.heroLead.textContent = copy.hero.lead;
+    if (descMeta) {
+      descMeta.setAttribute(
+        "content",
+        pageType === "projects"
+          ? copy.meta.projectsDescription
+          : copy.meta.homeDescription
+      );
+    }
 
     document.querySelectorAll("[data-i18n]").forEach(function (node) {
-      var key = node.getAttribute("data-i18n");
-      var value = resolvePath(copy, key);
-      if (typeof value === "string") {
-        node.textContent = value;
+      var val = resolvePath(copy, node.getAttribute("data-i18n"));
+      if (typeof val === "string") {
+        node.textContent = val;
       }
     });
 
-    elements.contactName.placeholder = copy.contact.formNamePlaceholder;
-    elements.contactSubject.placeholder = copy.contact.formSubjectPlaceholder;
-    elements.contactMessage.placeholder = copy.contact.formMessagePlaceholder;
+    var langBtnLabel = state.lang === "vi" ? "EN" : "VI";
+    var langToggle = document.getElementById("lang-toggle");
+    var mobileLangToggle = document.getElementById("mobile-lang-toggle");
+    if (langToggle) langToggle.textContent = langBtnLabel;
+    if (mobileLangToggle) mobileLangToggle.textContent = langBtnLabel;
 
-    var email = data.profile.email;
-    elements.contactEmailLink.textContent = email;
-    elements.contactEmailLink.href = "mailto:" + email;
-    elements.openMailBtn.href = "mailto:" + email;
-    elements.footerDomain.textContent = data.profile.domain;
-    elements.footerYear.textContent = String(new Date().getFullYear());
-
-    syncThemeUI();
-  }
-
-  function renderAbout() {
-    var copy = getCopy().about;
-
-    elements.aboutParagraphs.innerHTML = copy.paragraphs
-      .map(function (p) {
-        return "<p>" + escapeHtml(p) + "</p>";
-      })
-      .join("");
-
-    elements.capabilitiesList.innerHTML = copy.capabilities
-      .map(function (cap) {
+    var socialCodesHtml = data.profile.socials
+      .map(function (s) {
         return (
-          '<li class="capability-item">' +
-          '<span class="capability-num">' +
-          escapeHtml(cap.num) +
-          "</span>" +
-          "<div>" +
-          '<h4 class="capability-name">' +
-          escapeHtml(cap.name) +
-          "</h4>" +
-          '<p class="capability-desc">' +
-          escapeHtml(cap.desc) +
-          "</p>" +
-          "</div>" +
-          "</li>"
-        );
-      })
-      .join("");
-
-    elements.stackList.innerHTML = copy.stack
-      .map(function (tech) {
-        return '<li class="stack-chip">' + escapeHtml(tech) + "</li>";
-      })
-      .join("");
-  }
-
-  function renderProjectFilters() {
-    var filters = getCopy().work.filters;
-    elements.projectFilters.innerHTML = filters
-      .map(function (f) {
-        var active = state.filter === f.id;
-        return (
-          '<button type="button" class="filter-btn' +
-          (active ? " is-active" : "") +
-          '" data-filter="' +
-          escapeHtml(f.id) +
-          '" aria-pressed="' +
-          (active ? "true" : "false") +
+          '<a href="' +
+          escapeHtml(s.url) +
+          '" target="_blank" rel="noopener noreferrer" aria-label="' +
+          escapeHtml(s.label) +
           '">' +
-          escapeHtml(f.label) +
-          "</button>"
+          escapeHtml(s.code) +
+          "</a>"
         );
       })
       .join("");
+
+    var headerSocial = document.getElementById("header-social-pill");
+    var mobileSocial = document.getElementById("mobile-social-pill");
+    if (headerSocial) headerSocial.innerHTML = socialCodesHtml;
+    if (mobileSocial) mobileSocial.innerHTML = socialCodesHtml;
+
+    var footerSocialList = document.getElementById("footer-social-list");
+    if (footerSocialList) {
+      footerSocialList.innerHTML = data.profile.socials
+        .map(function (s) {
+          return (
+            '<li><a href="' +
+            escapeHtml(s.url) +
+            '" target="_blank" rel="noopener noreferrer">' +
+            escapeHtml(s.label) +
+            "</a></li>"
+          );
+        })
+        .join("");
+    }
+
+    var msgInput = document.getElementById("contact-message");
+    if (msgInput) msgInput.placeholder = copy.footer.messagePlaceholder;
   }
 
-  function renderProjects() {
-    var work = getCopy().work;
-    var items = work.projects.filter(function (project) {
-      return state.filter === "all" || project.category === state.filter;
-    });
+  /* Render Home Page */
+  function renderHome() {
+    var copy = getCopy();
 
-    elements.projectsGrid.innerHTML = items
-      .map(function (project) {
-        var tagsHtml = project.tags
-          .map(function (tag) {
-            return '<span class="project-tag">' + escapeHtml(tag) + "</span>";
+    var heroHeading = document.getElementById("hero-heading");
+    var sub1 = document.getElementById("hero-sub-1");
+    var sub2 = document.getElementById("hero-sub-2");
+    var portrait = document.getElementById("hero-portrait");
+    var wmDesktop = document.getElementById("watermark-desktop-text");
+    var wmMobile = document.getElementById("watermark-mobile-text");
+
+    if (heroHeading) heroHeading.textContent = copy.hero.name;
+    if (sub1) sub1.textContent = copy.hero.subtitleLine1;
+    if (sub2) sub2.textContent = copy.hero.subtitleLine2;
+    if (portrait) portrait.alt = copy.hero.portraitAlt;
+    if (wmDesktop) wmDesktop.textContent = data.profile.watermark;
+    if (wmMobile) wmMobile.textContent = data.profile.watermark;
+
+    var heroLinksList = document.getElementById("hero-links-list");
+    if (heroLinksList) {
+      heroLinksList.innerHTML = copy.hero.links
+        .map(function (item) {
+          var targetAttrs = item.external
+            ? ' target="_blank" rel="noopener noreferrer"'
+            : "";
+          return (
+            '<li class="hero-link-row">' +
+            '<span class="hero-link-label">' +
+            escapeHtml(item.label) +
+            "</span>" +
+            '<a class="sharp-cta" href="' +
+            escapeHtml(item.url) +
+            '"' +
+            targetAttrs +
+            ">" +
+            escapeHtml(item.cta) +
+            ' <span class="arrow" aria-hidden="true">&#8599;</span>' +
+            "</a>" +
+            "</li>"
+          );
+        })
+        .join("");
+    }
+
+    var aboutTags = document.getElementById("about-tags");
+    if (aboutTags) {
+      aboutTags.innerHTML = copy.about.tags
+        .map(function (t) {
+          return '<li class="tag-pill">' + escapeHtml(t) + "</li>";
+        })
+        .join("");
+    }
+
+    var aboutBio = document.getElementById("about-bio");
+    if (aboutBio) aboutBio.textContent = copy.about.bio;
+
+    var showcaseImg = document.getElementById("showcase-card-img");
+    if (showcaseImg) showcaseImg.alt = copy.showcase.cardAlt;
+  }
+
+  /* Render Projects Page (3 Alternating 50/50 Rows) */
+  function renderProjectsPage() {
+    var copy = getCopy().projectsPage;
+    var stack = document.getElementById("projects-stack");
+    if (!stack) return;
+
+    stack.innerHTML = copy.items
+      .map(function (proj, index) {
+        var reversedClass = index % 2 === 1 ? " is-reversed" : "";
+        var targetAttrs = proj.external
+          ? ' target="_blank" rel="noopener noreferrer"'
+          : "";
+        var resultsHtml = proj.results
+          .map(function (r) {
+            return "<li>" + escapeHtml(r) + "</li>";
           })
           .join("");
 
         return (
-          '<article class="project-card">' +
-          '<div class="project-media">' +
-          '<img src="' +
-          escapeHtml(project.image) +
-          '" alt="' +
-          escapeHtml(project.imageAlt) +
-          '" loading="lazy" width="800" height="600" />' +
-          "</div>" +
-          '<div class="project-body">' +
-          '<div class="project-meta">' +
-          "<span>" +
-          escapeHtml(project.categoryLabel) +
-          "</span>" +
-          "<span>" +
-          escapeHtml(project.year) +
-          "</span>" +
-          "</div>" +
-          '<h3 class="project-title">' +
-          escapeHtml(project.title) +
-          "</h3>" +
-          '<p class="project-summary">' +
-          escapeHtml(project.summary) +
-          "</p>" +
-          '<div class="project-footer">' +
-          '<div class="project-tags">' +
-          tagsHtml +
-          "</div>" +
-          '<button type="button" class="project-detail-trigger" data-project-id="' +
-          escapeHtml(project.id) +
+          '<article class="project-row' +
+          reversedClass +
+          '" id="project-' +
+          escapeHtml(proj.id) +
           '">' +
-          escapeHtml(work.viewDetail) +
-          ' <span aria-hidden="true">&rarr;</span>' +
-          "</button>" +
+          '<div class="project-row-media">' +
+          '<img src="' +
+          escapeHtml(proj.image) +
+          '" alt="' +
+          escapeHtml(proj.imageAlt) +
+          '" width="1200" height="900" loading="' +
+          (index === 0 ? "eager" : "lazy") +
+          '" />' +
           "</div>" +
-          "</div>" +
-          "</article>"
-        );
-      })
-      .join("");
-  }
-
-  function renderJourney() {
-    var items = getCopy().journey.items;
-    elements.journeyTimeline.innerHTML = items
-      .map(function (item) {
-        return (
-          '<li class="timeline-item">' +
-          '<span class="timeline-period">' +
-          escapeHtml(item.period) +
-          "</span>" +
+          '<div class="project-row-panel">' +
           "<div>" +
-          '<h3 class="timeline-role">' +
-          escapeHtml(item.role) +
-          "</h3>" +
-          '<p class="timeline-org">' +
-          escapeHtml(item.org) +
+          '<h2 class="project-row-title">' +
+          escapeHtml(proj.title) +
+          "</h2>" +
+          '<p class="project-row-subtitle">' +
+          escapeHtml(proj.subtitle) +
           "</p>" +
-          '<p class="timeline-detail">' +
-          escapeHtml(item.detail) +
+          '<div class="project-row-meta">' +
+          "<span>" +
+          escapeHtml(proj.year) +
+          "</span>" +
+          "<span>" +
+          escapeHtml(proj.role) +
+          "</span>" +
+          "</div>" +
+          '<div class="case-block">' +
+          '<div class="case-bar"><span aria-hidden="true">&#8600;</span> ' +
+          escapeHtml(copy.overviewLabel) +
+          "</div>" +
+          '<p class="case-overview">' +
+          escapeHtml(proj.overview) +
           "</p>" +
           "</div>" +
-          "</li>"
-        );
-      })
-      .join("");
-  }
-
-  function renderPrinciples() {
-    var items = getCopy().principles.items;
-    elements.principlesGrid.innerHTML = items
-      .map(function (item) {
-        return (
-          '<article class="principle-item">' +
-          '<span class="principle-num">' +
-          escapeHtml(item.num) +
-          "</span>" +
-          '<h3 class="principle-title">' +
-          escapeHtml(item.title) +
-          "</h3>" +
-          '<p class="principle-desc">' +
-          escapeHtml(item.desc) +
-          "</p>" +
-          "</article>"
-        );
-      })
-      .join("");
-  }
-
-  function renderSocials() {
-    elements.socialList.innerHTML = data.profile.socials
-      .map(function (social) {
-        return (
-          "<li>" +
-          '<a class="social-link" href="' +
-          escapeHtml(social.url) +
-          '" target="_blank" rel="noopener noreferrer">' +
-          '<span class="social-name">' +
-          escapeHtml(social.label) +
-          "</span>" +
-          '<span class="social-handle">' +
-          escapeHtml(social.handle) +
-          " &nearr;</span>" +
+          '<div class="case-block">' +
+          '<div class="case-bar"><span aria-hidden="true">&#8600;</span> ' +
+          escapeHtml(copy.resultsLabel) +
+          "</div>" +
+          '<ul class="case-results">' +
+          resultsHtml +
+          "</ul>" +
+          "</div>" +
+          "</div>" +
+          '<div class="project-row-actions">' +
+          '<a class="sharp-cta" href="' +
+          escapeHtml(proj.url) +
+          '"' +
+          targetAttrs +
+          ">" +
+          escapeHtml(copy.visitCta) +
+          ' <span class="arrow" aria-hidden="true">&#8599;</span>' +
           "</a>" +
-          "</li>"
+          "</div>" +
+          "</div>" +
+          "</article>"
         );
       })
       .join("");
   }
 
   function renderAll() {
-    renderStaticCopy();
-    renderAbout();
-    renderProjectFilters();
-    renderProjects();
-    renderJourney();
-    renderPrinciples();
-    renderSocials();
-    if (state.activeProjectId) {
-      populateModal(state.activeProjectId);
+    renderShared();
+    if (pageType === "projects") {
+      renderProjectsPage();
+    } else {
+      renderHome();
     }
   }
 
-  /* ========================================================================
-     Project Modal
-     ======================================================================== */
-  function populateModal(projectId) {
-    var project = getCopy().work.projects.find(function (p) {
-      return p.id === projectId;
-    });
-    if (!project) return false;
-
-    elements.modalKicker.textContent =
-      project.categoryLabel + " · " + project.year;
-    elements.modalImage.src = project.image;
-    elements.modalImage.alt = project.imageAlt;
-    elements.modalTitle.textContent = project.title;
-    elements.modalRole.textContent = project.role;
-    elements.modalYear.textContent = project.year;
-    elements.modalSummary.textContent = project.summary;
-    elements.modalHighlights.innerHTML = project.highlights
-      .map(function (h) {
-        return "<li>" + escapeHtml(h) + "</li>";
-      })
-      .join("");
-    elements.modalTags.innerHTML = project.tags
-      .map(function (tag) {
-        return '<span class="stack-chip">' + escapeHtml(tag) + "</span>";
-      })
-      .join("");
-    elements.modalLink.href = project.repoUrl;
-    return true;
-  }
-
-  function openModal(projectId) {
-    if (!populateModal(projectId)) return;
-    state.activeProjectId = projectId;
-    state.lastFocusedElement = document.activeElement;
-    elements.modal.classList.add("is-open");
-    elements.modal.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-    elements.modalPanel.focus();
-  }
-
-  function closeModal() {
-    if (!state.activeProjectId) return;
-    state.activeProjectId = null;
-    elements.modal.classList.remove("is-open");
-    elements.modal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-    if (state.lastFocusedElement && state.lastFocusedElement.focus) {
-      state.lastFocusedElement.focus();
-    }
-  }
-
-  /* ========================================================================
-     Vietnam Live Local Clock
-     ======================================================================== */
-  function updateClock() {
-    try {
-      var formatted = new Intl.DateTimeFormat("vi-VN", {
-        timeZone: data.profile.timezone,
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      }).format(new Date());
-      elements.localClock.textContent = formatted + " GMT+7";
-    } catch (e) {
-      elements.localClock.textContent = "GMT+7";
-    }
-  }
-
-  /* ========================================================================
-     Toast Utility
-     ======================================================================== */
-  var toastTimer = null;
-  function showToast(message) {
-    elements.toast.textContent = message;
-    elements.toast.classList.add("is-visible");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-      elements.toast.classList.remove("is-visible");
-    }, 2600);
-  }
-
-  /* ========================================================================
-     Event Listeners
-     ======================================================================== */
-  elements.langToggle.addEventListener("click", function () {
+  function toggleLang() {
     state.lang = state.lang === "vi" ? "en" : "vi";
     localStorage.setItem("nth_lang", state.lang);
     renderAll();
-  });
-
-  elements.themeToggle.addEventListener("click", toggleTheme);
-
-  elements.mobileMenuToggle.addEventListener("click", function () {
-    var open = elements.mobileDrawer.classList.toggle("is-open");
-    elements.mobileMenuToggle.setAttribute("aria-expanded", String(open));
-  });
-
-  elements.mobileDrawer.addEventListener("click", function (event) {
-    if (event.target.tagName === "A") {
-      elements.mobileDrawer.classList.remove("is-open");
-      elements.mobileMenuToggle.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  elements.projectFilters.addEventListener("click", function (event) {
-    var btn = event.target.closest("[data-filter]");
-    if (!btn) return;
-    state.filter = btn.getAttribute("data-filter");
-    renderProjectFilters();
-    renderProjects();
-  });
-
-  elements.projectsGrid.addEventListener("click", function (event) {
-    var trigger = event.target.closest("[data-project-id]");
-    if (!trigger) return;
-    openModal(trigger.getAttribute("data-project-id"));
-  });
-
-  elements.modalCloseBtn.addEventListener("click", closeModal);
-  elements.modal.addEventListener("click", function (event) {
-    if (event.target === elements.modal) {
-      closeModal();
-    }
-  });
-
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") {
-      closeModal();
-    }
-  });
-
-  elements.copyEmailBtn.addEventListener("click", function () {
-    var email = data.profile.email;
-    var message = getCopy().contact.copiedToast;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(email).then(
-        function () {
-          showToast(message);
-        },
-        function () {
-          showToast(email);
-        }
-      );
-    } else {
-      showToast(email);
-    }
-  });
-
-  elements.quickContactForm.addEventListener("submit", function (event) {
-    event.preventDefault();
-    var name = elements.contactName.value.trim();
-    var subject = elements.contactSubject.value.trim();
-    var message = elements.contactMessage.value.trim();
-    var body =
-      message + (name ? "\n\n— " + name : "");
-    var mailtoUrl =
-      "mailto:" +
-      encodeURIComponent(data.profile.email) +
-      "?subject=" +
-      encodeURIComponent(subject) +
-      "&body=" +
-      encodeURIComponent(body);
-    window.location.href = mailtoUrl;
-  });
-
-  /* ========================================================================
-     Scroll Reveal & Active Navigation Spy
-     ======================================================================== */
-  function initObservers() {
-    var reveals = document.querySelectorAll(".reveal");
-    if ("IntersectionObserver" in window) {
-      var revealObserver = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-              revealObserver.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.12 }
-      );
-      reveals.forEach(function (el) {
-        revealObserver.observe(el);
-      });
-
-      var sections = document.querySelectorAll("main section[id]");
-      var navLinks = document.querySelectorAll(".nav-desktop .nav-link");
-      var spyObserver = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            var id = entry.target.getAttribute("id");
-            navLinks.forEach(function (link) {
-              link.classList.toggle(
-                "is-active",
-                link.getAttribute("href") === "#" + id
-              );
-            });
-          });
-        },
-        { rootMargin: "-35% 0px -55% 0px" }
-      );
-      sections.forEach(function (sec) {
-        spyObserver.observe(sec);
-      });
-    } else {
-      reveals.forEach(function (el) {
-        el.classList.add("is-visible");
-      });
-    }
   }
 
-  /* Initialize */
+  /* Language buttons */
+  ["lang-toggle", "mobile-lang-toggle", "footer-lang-btn"].forEach(function (
+    id
+  ) {
+    var btn = document.getElementById(id);
+    if (btn) btn.addEventListener("click", toggleLang);
+  });
+
+  /* Full-Screen Mobile Menu */
+  var mobileMenu = document.getElementById("mobile-menu");
+  var menuOpenBtn = document.getElementById("mobile-menu-open");
+  var menuCloseBtn = document.getElementById("mobile-menu-close");
+
+  function setMenuOpen(open) {
+    if (!mobileMenu || !menuOpenBtn) return;
+    mobileMenu.classList.toggle("is-open", open);
+    mobileMenu.setAttribute("aria-hidden", String(!open));
+    menuOpenBtn.setAttribute("aria-expanded", String(open));
+    document.body.style.overflow = open ? "hidden" : "";
+  }
+
+  if (menuOpenBtn) {
+    menuOpenBtn.addEventListener("click", function () {
+      setMenuOpen(true);
+    });
+  }
+  if (menuCloseBtn) {
+    menuCloseBtn.addEventListener("click", function () {
+      setMenuOpen(false);
+    });
+  }
+  if (mobileMenu) {
+    mobileMenu.addEventListener("click", function (event) {
+      if (event.target.tagName === "A") {
+        setMenuOpen(false);
+      }
+    });
+  }
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      setMenuOpen(false);
+    }
+  });
+
+  /* Copy Email */
+  var copyEmailBtn = document.getElementById("copy-email-btn");
+  if (copyEmailBtn) {
+    copyEmailBtn.addEventListener("click", function () {
+      var email = data.profile.email;
+      var msg = getCopy().footer.copiedToast;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(
+          function () {
+            showToast(msg);
+          },
+          function () {
+            showToast(email);
+          }
+        );
+      } else {
+        showToast(email);
+      }
+    });
+  }
+
+  /* Footer Contact Form */
+  var contactForm = document.getElementById("contact-form");
+  if (contactForm) {
+    contactForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var firstName = (
+        document.getElementById("contact-first-name").value || ""
+      ).trim();
+      var lastName = (
+        document.getElementById("contact-last-name").value || ""
+      ).trim();
+      var senderEmail = (
+        document.getElementById("contact-email").value || ""
+      ).trim();
+      var message = (
+        document.getElementById("contact-message").value || ""
+      ).trim();
+
+      var fullName = [firstName, lastName].filter(Boolean).join(" ");
+      var subject =
+        (state.lang === "vi" ? "Liên hệ từ " : "Inquiry from ") +
+        (fullName || senderEmail);
+      var bodyLines = [];
+      if (message) bodyLines.push(message);
+      bodyLines.push("");
+      if (fullName) bodyLines.push("Name: " + fullName);
+      if (senderEmail) bodyLines.push("Email: " + senderEmail);
+
+      showToast(getCopy().footer.formToast);
+      var mailto =
+        "mailto:" +
+        encodeURIComponent(data.profile.email) +
+        "?subject=" +
+        encodeURIComponent(subject) +
+        "&body=" +
+        encodeURIComponent(bodyLines.join("\n"));
+      window.location.href = mailto;
+    });
+  }
+
   renderAll();
-  updateClock();
-  setInterval(updateClock, 30000);
-  initObservers();
 })();
