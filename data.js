@@ -124,7 +124,7 @@ window.SITE_DATA = {
             subtitle: "Chiến dịch Nội dung & Hình ảnh Thương hiệu",
             year: "2026",
             role: "Creative Partner",
-            image: "assets/photo-collab.jpg",
+            image: "assets/photo-showcase.jpg",
             imageAlt: "Bộ đạo cụ sáng tạo gồm máy ảnh phim, kính râm và lăng kính màu",
             overview:
               "Xây dựng ý tưởng kịch bản, định hướng hình ảnh và sản xuất video ngắn lồng ghép sản phẩm khéo léo cho các dự án hợp tác thương hiệu và cộng đồng trẻ.",
@@ -268,7 +268,7 @@ window.SITE_DATA = {
             subtitle: "Brand Storytelling & Visual Direction",
             year: "2026",
             role: "Creative Partner",
-            image: "assets/photo-collab.jpg",
+            image: "assets/photo-showcase.jpg",
             imageAlt: "Vintage film camera, tinted sunglasses, and colorful acrylic prism",
             overview:
               "Concepting scripts, art direction, and native short-form video production designed to weave brand stories seamlessly into everyday entertainment.",
