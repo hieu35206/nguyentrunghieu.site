@@ -105,7 +105,7 @@ window.SITE_DATA = {
             subtitle: "Kênh chính trên TikTok",
             year: "Hiện tại",
             role: "Chủ kênh",
-            image: "assets/photo-tiktok.jpg",
+            image: "assets/photo-hero.jpg",
             imageAlt: "Ảnh selfie của Nguyễn Hiếu",
             overview:
               "Chỗ mình hay đăng mấy clip đời thường, vui vui cho anh em xem giải trí. Không màu mè cầu kỳ, chủ yếu quay đúng tính cách ngoài đời cho thoải mái.",
@@ -249,7 +249,7 @@ window.SITE_DATA = {
             subtitle: "Main TikTok account",
             year: "Now",
             role: "Creator",
-            image: "assets/photo-tiktok.jpg",
+            image: "assets/photo-hero.jpg",
             imageAlt: "Selfie of Nguyễn Hiếu",
             overview:
               "Where I post random, lighthearted clips from daily life. Nothing overly staged — just keeping things fun and chill.",
