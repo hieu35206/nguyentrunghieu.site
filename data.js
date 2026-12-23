@@ -106,7 +106,7 @@ window.SITE_DATA = {
             subtitle: "Xây dựng Kênh Video Ngắn Cá nhân",
             year: "2025 — 2026",
             role: "Content Creator",
-            image: "assets/proj-tiktok.jpg",
+            image: "assets/photo-tiktok.jpg",
             imageAlt: "Thiết bị quay dựng nội dung video ngắn trong studio ánh sáng xanh",
             overview:
               "Phát triển kênh TikTok cá nhân theo phong cách tự nhiên, gần gũi và giàu năng lượng — tập trung vào những góc nhìn đời thường dí dỏm giúp duy trì tệp khán giả trung thành.",
@@ -124,7 +124,7 @@ window.SITE_DATA = {
             subtitle: "Chiến dịch Nội dung & Hình ảnh Thương hiệu",
             year: "2026",
             role: "Creative Partner",
-            image: "assets/proj-brand.jpg",
+            image: "assets/photo-collab.jpg",
             imageAlt: "Bộ đạo cụ sáng tạo gồm máy ảnh phim, kính râm và lăng kính màu",
             overview:
               "Xây dựng ý tưởng kịch bản, định hướng hình ảnh và sản xuất video ngắn lồng ghép sản phẩm khéo léo cho các dự án hợp tác thương hiệu và cộng đồng trẻ.",
@@ -142,7 +142,7 @@ window.SITE_DATA = {
             subtitle: "Không gian Thương hiệu Cá nhân & Dự án Mở",
             year: "2026",
             role: "Creator & Builder",
-            image: "assets/project-atelier.jpg",
+            image: "assets/photo-chill.jpg",
             imageAlt: "Bố cục thiết kế giao diện cá nhân và thiết bị di động nền tối",
             overview:
               "Thiết kế và vận hành website tên miền riêng làm điểm hẹn chính thức để tập hợp các kênh mạng xã hội, hồ sơ sáng tạo và thông tin liên hệ hợp tác nhanh chóng.",
@@ -250,7 +250,7 @@ window.SITE_DATA = {
             subtitle: "Short-Form Creator Channel",
             year: "2025 — 2026",
             role: "Content Creator",
-            image: "assets/proj-tiktok.jpg",
+            image: "assets/photo-tiktok.jpg",
             imageAlt: "Modern smartphone filming rig under cobalt studio lighting",
             overview:
               "Growing an authentic, personality-driven short-form video channel centered on relatable humor, everyday moments, and consistent community engagement.",
@@ -268,7 +268,7 @@ window.SITE_DATA = {
             subtitle: "Brand Storytelling & Visual Direction",
             year: "2026",
             role: "Creative Partner",
-            image: "assets/proj-brand.jpg",
+            image: "assets/photo-collab.jpg",
             imageAlt: "Vintage film camera, tinted sunglasses, and colorful acrylic prism",
             overview:
               "Concepting scripts, art direction, and native short-form video production designed to weave brand stories seamlessly into everyday entertainment.",
@@ -286,7 +286,7 @@ window.SITE_DATA = {
             subtitle: "Personal Brand Hub & Open Builds",
             year: "2026",
             role: "Creator & Builder",
-            image: "assets/project-atelier.jpg",
+            image: "assets/photo-chill.jpg",
             imageAlt: "Dark-mode personal website design cards and mobile device",
             overview:
               "Designed and launched a custom-domain personal hub bringing together official social channels, selected case studies, and direct collaboration inquiries.",
