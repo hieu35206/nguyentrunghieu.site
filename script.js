@@ -28,6 +28,44 @@
     return div.innerHTML;
   }
 
+  function sanitizeUrl(raw) {
+    if (typeof raw !== "string") return "#";
+    var url = raw.trim();
+    if (!url) return "#";
+    if (
+      url.charAt(0) === "#" ||
+      /^[a-zA-Z0-9._/-]+\.html(#[\w-]+)?$/.test(url)
+    ) {
+      return url;
+    }
+    try {
+      var parsed = new URL(url, window.location.origin);
+      if (parsed.protocol === "https:") {
+        return parsed.href;
+      }
+    } catch (e) {
+      return "#";
+    }
+    return "#";
+  }
+
+  function sanitizeImageSrc(raw) {
+    if (typeof raw !== "string") return "";
+    var src = raw.trim();
+    if (/^assets\/[a-zA-Z0-9._-]+\.(jpg|jpeg|png|webp|svg)$/i.test(src)) {
+      return src;
+    }
+    try {
+      var parsed = new URL(src, window.location.origin);
+      if (parsed.protocol === "https:") {
+        return parsed.href;
+      }
+    } catch (e) {
+      return "";
+    }
+    return "";
+  }
+
   /* Toast */
   var toastEl = document.getElementById("toast");
   var toastTimer = null;
@@ -111,7 +149,7 @@
         .map(function (s) {
           return (
             '<li><a class="social-row-link" href="' +
-            escapeHtml(s.url) +
+            escapeHtml(sanitizeUrl(s.url)) +
             '" target="_blank" rel="noopener noreferrer">' +
             '<span class="social-row-name">' +
             escapeHtml(s.code) +
@@ -223,7 +261,7 @@
             '<article class="work-card js-reveal">' +
             '<div class="work-media">' +
             '<img src="' +
-            escapeHtml(item.image) +
+            escapeHtml(sanitizeImageSrc(item.image)) +
             '" alt="' +
             escapeHtml(item.imageAlt) +
             '" width="768" height="1024" loading="lazy" />' +
@@ -241,7 +279,7 @@
             escapeHtml(item.desc) +
             "</p>" +
             '<a class="work-link" href="' +
-            escapeHtml(item.url) +
+            escapeHtml(sanitizeUrl(item.url)) +
             '" target="_blank" rel="noopener noreferrer">' +
             escapeHtml(copy.work.openLink) +
             " &nearr;</a>" +
@@ -272,7 +310,7 @@
           ' js-reveal">' +
           '<div class="detail-media">' +
           '<img src="' +
-          escapeHtml(item.image) +
+          escapeHtml(sanitizeImageSrc(item.image)) +
           '" alt="' +
           escapeHtml(item.imageAlt) +
           '" width="768" height="1024" />' +
@@ -293,7 +331,7 @@
           bullets +
           "</ul>" +
           '<a class="btn-pill btn-dark magnetic" href="' +
-          escapeHtml(item.url) +
+          escapeHtml(sanitizeUrl(item.url)) +
           '" target="_blank" rel="noopener noreferrer">' +
           escapeHtml(copy.openLink) +
           " &nearr;</a>" +
@@ -579,14 +617,22 @@
   if (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var name = (document.getElementById("contact-name").value || "").trim();
-      var topic = (document.getElementById("contact-topic").value || "").trim();
-      var msg = (document.getElementById("contact-msg").value || "").trim();
+      var recipient = String(data.profile.email || "").trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) return;
+      var name = (document.getElementById("contact-name").value || "")
+        .trim()
+        .slice(0, 120);
+      var topic = (document.getElementById("contact-topic").value || "")
+        .trim()
+        .slice(0, 160);
+      var msg = (document.getElementById("contact-msg").value || "")
+        .trim()
+        .slice(0, 1500);
       showToast(getCopy().contact.mailToast);
-      var body = msg + (name ? "\n\n— " + name : "");
+      var body = msg + (name ? "\n\n-- " + name : "");
       window.location.href =
         "mailto:" +
-        encodeURIComponent(data.profile.email) +
+        encodeURIComponent(recipient) +
         "?subject=" +
         encodeURIComponent(topic) +
         "&body=" +
